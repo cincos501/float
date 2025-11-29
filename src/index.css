@@ -1,0 +1,21 @@
+@import 'tailwindcss';
+
+/* Animación para el carrusel infinito de logos */
+@keyframes scroll-logos {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-scroll-logos {
+  animation: scroll-logos 30s linear infinite;
+  width: max-content;
+}
+
+/* Mejoras de scroll suave */
+.scroll-smooth-x {
+  scroll-behavior: smooth;
+}
