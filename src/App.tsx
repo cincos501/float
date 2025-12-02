@@ -11,17 +11,18 @@ import {
     Play, Facebook, Youtube, CheckCircle, Briefcase,
     Sparkles, Building, Clapperboard, CreditCard, Calendar, Camera,
     Menu, X, TrendingUp, Zap, Globe, MessageSquare,
+    ZoomIn,
 } from 'lucide-react';
 
 // ====================================================================
-//                          1. TIPOS DE TYPESCRIPT
+//                       1. TIPOS DE TYPESCRIPT
 // ====================================================================
 
 // Definición de todos los nombres de íconos que se usan como strings.
 const ICON_COMPONENTS = {
     Store, QrCode, Camera, Link, Calendar, Key, User, Briefcase, Phone,
     AtSign, Sparkles, MapPin, Building, Clapperboard, CreditCard, CheckCircle,
-    TrendingUp, Zap, Globe, MessageSquare,
+    TrendingUp, Zap, Globe, MessageSquare, ZoomIn,
 };
 type IconName = keyof typeof ICON_COMPONENTS;
 
@@ -33,7 +34,8 @@ interface NavLink {
 interface BenefitItem {
     title: string;
     icon: IconName;
-    desc: string;
+    desc: string; // Descripción corta
+    longDesc: string; // Descripción larga para el modal
 }
 
 interface RequirementItem {
@@ -61,10 +63,10 @@ interface ModuleItem {
 }
 
 // Interfaces para props de componentes
-interface BenefitCardProps {
-    title: string;
-    icon: IconName;
-    desc: string;
+// ¡CORRECCIÓN! Se añade className?: string; para la animación escalonada
+interface BenefitCardProps extends BenefitItem {
+    onClick: () => void; // Prop para manejar el evento de clic
+    className?: string; // Clase opcional para animaciones (staggered delay)
 }
 
 interface TutorialCardProps {
@@ -74,23 +76,24 @@ interface TutorialCardProps {
 }
 
 // ====================================================================
-//                          2. DATOS QUEMADOS Y ENLACES FINALES
+//                 2. DATOS QUEMADOS Y ENLACES FINALES (CON DESCRIPCIONES LARGAS)
 // ====================================================================
 
 // --- ENLACES FINALES ---
 const WHATSAPP_LINK = 'https://api.whatsapp.com/send/?phone=%2B59177171702';
-const CTA_LINK = WHATSAPP_LINK; // Usamos WhatsApp como CTA principal
+const CTA_LINK = WHATSAPP_LINK;
 const PLACEHOLDER_PRIVACY_URL = '/politica-privacidad';
 const PLACEHOLDER_TERMS_URL = '/terminos-servicio';
 const PLACEHOLDER_PRICING_URL = '/planes';
 
 // --- PLACEHOLDERS DE IMAGEN MÁS REALISTAS ---
-const PHONE_MOCKUP_URL = phoneMockupImg;; // Mockup de teléfono moderno
-const VIDEO_THUMBNAIL_URL = 'https://images.unsplash.com/photo-1496262967815-bf0bfe404d0c?fit=crop&w=480&h=270&q=80'; // Imagen de fondo para tutorial
+const PHONE_MOCKUP_URL = phoneMockupImg;;
+const VIDEO_THUMBNAIL_URL = 'https://images.unsplash.com/photo-1496262967815-bf0bfe404d0c?fit=crop&w=480&h=270&q=80';
 
 const NAV_LINKS: NavLink[] = [
     { name: "Beneficios", href: "#beneficios" },
     { name: "Módulos", href: "#modulos" },
+    { name: "Requisitos", href: "#requisitos" },
     { name: "Tutoriales", href: "#tutoriales" },
 ];
 
@@ -98,32 +101,38 @@ const BENEFIT_ITEMS: BenefitItem[] = [
     { 
         title: "E-commerce Integrado", 
         icon: 'Store', 
-        desc: "Vende tus productos y cobra directamente a través de tu tarjeta digital." 
+        desc: "Vende tus productos y cobra directamente a través de tu tarjeta digital.",
+        longDesc: "Integra una tienda online completa dentro de tu tarjeta digital. Tus clientes pueden navegar por tu catálogo, añadir productos al carrito y pagar de forma segura con tarjeta de crédito o débito, todo sin salir de tu perfil digital. Es la manera más rápida y eficiente de empezar a vender online."
     },
     { 
-        title: "Directorio Inteligente Floap", 
-        icon: 'Globe', // Nuevo icono: Mapa o Buscador
-        desc: "Sé visible en el buscador principal para que cualquier persona te encuentre por rubro o servicio." 
+        title: "Directorio Inteligente", 
+        icon: 'Globe', 
+        desc: "Sé visible en el buscador principal para que cualquier persona te encuentre por rubro o servicio.",
+        longDesc: "Aumenta tu visibilidad. Nuestra plataforma te posiciona en un directorio segmentado por rubro y ubicación. Esto asegura que clientes potenciales que buscan activamente tus servicios te encuentren fácilmente, incrementando el tráfico cualificado a tu perfil."
     },
     { 
-        title: "Galería Digital", 
+        title: "Galería Digital Pro", 
         icon: 'Camera', 
-        desc: "Muestra tu mejor contenido de fotos y videos." 
+        desc: "Muestra tu mejor contenido de fotos y videos con presentaciones profesionales.",
+        longDesc: "Una galería multimedia de alta calidad. Sube fotos y videos de tus productos, servicios o portafolio. Está optimizada para carga rápida y visualización en cualquier dispositivo, ofreciendo una experiencia inmersiva que captura la atención de tus visitantes."
     },
     { 
         title: "Enlaces de Redes Sociales", 
         icon: 'Link', 
-        desc: "Conecta todos tus perfiles sociales en un solo lugar." 
+        desc: "Conecta todos tus perfiles sociales, páginas web y WhatsApp en un solo lugar.",
+        longDesc: "Centraliza tu presencia digital. Un solo enlace te permite dirigir a tus clientes a todas tus redes sociales (Facebook, Instagram, TikTok, LinkedIn) y sitios web importantes. Maximiza el seguimiento y reduce la fricción para que los clientes te contacten o sigan."
     },
     { 
-        title: "Agenda Citas y Compras", 
+        title: "Agenda y Reservas", 
         icon: 'Calendar', 
-        desc: "Permite a tus clientes agendar citas o hacer reservas de hotel directamente." 
+        desc: "Permite a tus clientes agendar citas o hacer reservas de hotel directamente desde tu tarjeta.",
+        longDesc: "Simplifica la gestión de reservas y citas. Tus clientes pueden ver tu disponibilidad en tiempo real y agendar un servicio o reservar una habitación (si eres un hotel) de forma autónoma. Recibe notificaciones instantáneas y optimiza tu tiempo de atención al cliente."
     },
     { 
-        title: "Soporte y Capacitación", 
-        icon: 'TrendingUp', // Icono de crecimiento/soporte
-        desc: "Sistema en constante mejora, con soporte y guías de uso incluidas." 
+        title: "Soporte y Capacitación Continua", 
+        icon: 'TrendingUp',
+        desc: "Sistema en constante mejora, con soporte técnico y guías de uso incluidas.",
+        longDesc: "No estás solo. Ofrecemos soporte técnico dedicado y una biblioteca de tutoriales en video para que siempre sepas cómo aprovechar al máximo todas las funciones. Nuestro sistema se actualiza constantemente con nuevas herramientas para mantenerte competitivo."
     },
 ];
 
@@ -159,7 +168,6 @@ const REQUIREMENTS_ITEMS: RequirementItem[] = [
         desc: "Un breve texto que describa tu empresa, misión o los servicios que ofreces." 
     },
 ];
-
 const TUTORIAL_VIDEOS: TutorialVideo[] = [
     { title: "¿Qué es una Tarjeta Digital?", desc: "Cómo funciona, Beneficios, Módulos, etc.", youtubeId: "pQHBctQZn-4" },
     { title: "¿Cómo personalizar tu Tarjeta Digital?", desc: "¡Personaliza tu Tarjeta Digital para brindar la mejor presentación de tu negocio!", youtubeId: "b7t8om-w318" },
@@ -186,7 +194,7 @@ const MODULES: ModuleItem[] = [
     { 
         title: 'Analíticas y QR', 
         desc: 'Mide el impacto de tu tarjeta y comparte tu perfil de manera inteligente.', 
-        imageUrl:   analyticsImg
+        imageUrl: analyticsImg
     },
 ];
 
@@ -203,7 +211,7 @@ const COMPANY_LOGOS_URLS: string[] = [
 
 
 // ====================================================================
-//                          3. COMPONENTES REUTILIZABLES
+//                     3. COMPONENTES REUTILIZABLES
 // ====================================================================
 
 // Componente Wrapper para Íconos tipado
@@ -214,7 +222,7 @@ const IconWrapper: FC<{ iconName: IconName, size?: number, className?: string }>
 
 // Componente para Títulos de Sección
 const SectionTitle: FC<{ title: string, subtitle?: string }> = ({ title, subtitle }) => (
-    <header className="text-center mb-12 animate-fade-in-up">
+    <header className="text-center mb-12">
         {subtitle && (
             <p className="text-lg font-semibold text-indigo-500 mb-2 animate-fade-in-up delay-100">
                 {subtitle}
@@ -226,14 +234,70 @@ const SectionTitle: FC<{ title: string, subtitle?: string }> = ({ title, subtitl
     </header>
 );
 
-// --- Componentes de la Interfaz con Tipado y Animaciones ---
+// --- Nuevo Componente: Modal de Detalle de Beneficio ---
+interface BenefitDetailModalProps {
+    isOpen: boolean;
+    onClose: () => void;
+    title: string;
+    description: string;
+    icon: IconName;
+}
 
-const BenefitCard: FC<BenefitCardProps> = ({ title, desc, icon }) => {
+const BenefitDetailModal: FC<BenefitDetailModalProps> = ({ isOpen, onClose, title, description, icon }) => {
+    if (!isOpen) return null;
+
     return (
-        <div className="group p-6 bg-white rounded-xl shadow-lg border border-gray-100 cursor-pointer hover:shadow-2xl hover:border-indigo-500 transform transition-all duration-300 hover:scale-105 animate-fade-in-up">
-            <div className="flex items-center justify-center w-14 h-14 mb-4 rounded-full bg-indigo-50 border-4 border-indigo-200 text-indigo-700 transition-all duration-300 group-hover:bg-indigo-700 group-hover:text-white group-hover:scale-110">
-                <IconWrapper iconName={icon} size={28} />
+        // Overlay - fade in animation
+        <div 
+            className="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 transition-opacity duration-300"
+            onClick={onClose}
+        >
+            {/* Modal Content - scale and fade in animation */}
+            <div 
+                className="bg-white rounded-2xl shadow-2xl p-8 max-w-lg w-full transform transition-all duration-300 animate-fade-in-up md:scale-100 scale-95"
+                onClick={(e) => e.stopPropagation()} // Previene que el clic cierre el modal
+            >
+                <div className="flex justify-between items-start mb-6">
+                    <div className="flex items-center">
+                        <div className="w-14 h-14 mr-4 rounded-full bg-indigo-50 border-4 border-indigo-200 text-indigo-700 flex items-center justify-center flex-shrink-0">
+                            <IconWrapper iconName={icon} size={30} />
+                        </div>
+                        <h3 className="text-2xl font-bold text-gray-900">{title}</h3>
+                    </div>
+                    <button
+                        onClick={onClose}
+                        className="text-gray-400 hover:text-gray-600 transition-colors p-2 rounded-full hover:bg-gray-100"
+                        aria-label="Cerrar modal"
+                    >
+                        <X size={24} />
+                    </button>
+                </div>
+
+                <p className="text-gray-600 text-base leading-relaxed border-t pt-4 mt-2">
+                    {description}
+                </p>
             </div>
+        </div>
+    );
+};
+
+// --- Componente de Tarjeta de Beneficio Mejorado ---
+// ¡CORRECCIÓN! Se acepta la prop className
+const BenefitCard: FC<BenefitCardProps> = ({ title, desc, icon, onClick, className = '' }) => {
+    return (
+        <div 
+            // ¡CORRECCIÓN! Se usa el template literal para incluir className
+            className={`group p-6 bg-white rounded-xl shadow-lg border-b-4 border-transparent cursor-pointer hover:shadow-2xl hover:border-indigo-500 transform transition-all duration-300 hover:scale-[1.03] animate-fade-in-up ${className}`} 
+            onClick={onClick}
+        >
+            <div className="flex items-center justify-between">
+                <div className="flex items-center justify-center w-14 h-14 mb-4 rounded-full bg-indigo-50 border-4 border-indigo-200 text-indigo-700 transition-all duration-300 group-hover:bg-indigo-700 group-hover:text-white group-hover:scale-110">
+                    <IconWrapper iconName={icon} size={28} />
+                </div>
+                {/* Ícono de 'Ver más' para indicar la acción */}
+                <ZoomIn className="w-6 h-6 text-indigo-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            </div>
+            
             <h3 className="text-lg font-semibold text-gray-800 mb-2 group-hover:text-indigo-700 transition-colors">{title}</h3>
             <p className="text-sm text-gray-500">{desc}</p>
         </div>
@@ -243,7 +307,7 @@ const BenefitCard: FC<BenefitCardProps> = ({ title, desc, icon }) => {
 // Componente para las tarjetas de requisitos
 const RequirementCard: FC<RequirementItemProps> = ({ title, desc, icon }) => {
     return (
-        <div className="flex flex-1 gap-4 rounded-xl border border-gray-100 bg-white p-6 flex-col text-left hover:shadow-xl hover:border-indigo-500 transition-all duration-300 animate-fade-in-up">
+        <div className="flex flex-1 gap-4 rounded-xl border border-gray-100 bg-white p-6 flex-col text-left hover:shadow-xl hover:border-indigo-500 transition-all duration-300 transform hover:translate-y-[-4px] animate-fade-in-up">
             {/* Ícono */}
             <div className="text-indigo-700">
                 <IconWrapper iconName={icon} size={32} />
@@ -332,7 +396,7 @@ const CompanyLogo: FC<{ logoUrl: string, alt: string }> = ({ logoUrl, alt }) => 
             <img 
                 src={logoUrl} 
                 alt={alt} 
-                className="w-full h-full object-contain p-4" // object-contain y p-4 para que el logo no se corte
+                className="w-full h-full object-contain p-4"
                 onError={(e: React.SyntheticEvent<HTMLImageElement, Event>) => { 
                     e.currentTarget.onerror = null; 
                     e.currentTarget.src = 'https://placehold.co/128x128/D8D8F5/6528F7?text=LOGO+'; 
@@ -357,7 +421,7 @@ const SocialIcon: FC<{ href: string, Icon: React.ElementType, title?: string }> 
 
 
 // ====================================================================
-//                          4. LAYOUT COMPONENTS
+//                       4. LAYOUT COMPONENTS
 // ====================================================================
 
 const Header: FC = () => {
@@ -385,7 +449,7 @@ const Header: FC = () => {
                 {/* Call to Action Button */}
                 <div className="hidden md:block">
                     <a
-                        href={CTA_LINK} // Enlace CTA Funcional
+                        href={CTA_LINK}
                         className="px-6 py-3 font-semibold rounded-full bg-indigo-700 text-white shadow-xl shadow-indigo-700/30 hover:bg-indigo-600 transition duration-300 transform hover:scale-105 uppercase"
                     >
                         ¡Elige tu plan!
@@ -418,7 +482,7 @@ const Header: FC = () => {
                         </a>
                     ))}
                     <a
-                        href={CTA_LINK} // Enlace CTA Funcional
+                        href={CTA_LINK}
                         onClick={() => setIsMenuOpen(false)}
                         className="block text-center mt-4 px-4 py-3 font-bold rounded-full bg-indigo-700 text-white shadow-md hover:bg-indigo-500 transition duration-300 uppercase"
                     >
@@ -442,7 +506,7 @@ const HeroSection: FC = () => (
                     Toda la información de tu empresa... ¡EN UN SOLO LUGAR! Un solo link, infinitas posibilidades.
                 </p>
                 <a
-                    href={CTA_LINK} // Enlace CTA Funcional
+                    href={CTA_LINK}
                     className="inline-block px-10 py-4 text-xl font-bold rounded-full bg-indigo-700 text-white shadow-2xl shadow-indigo-700/50 hover:bg-indigo-600 transition duration-300 transform hover:scale-105 uppercase tracking-wide"
                 >
                     CONSIGUE TU TARJETA DIGITAL
@@ -451,36 +515,62 @@ const HeroSection: FC = () => (
 
             {/* Right Content (Mockup/Image Placeholder) */}
             <div className="flex justify-center md:justify-end relative animate-fade-in-right">
-                {/* Mockup de teléfono con estilo elegante */}
-                <div className="w-full max-w-xs h-[40rem] border-[12px] border-gray-900 bg-gray-900 rounded-[3rem] shadow-[0_30px_60px_-12px_rgba(0,0,0,0.5)] relative overflow-hidden transform rotate-3 hover:rotate-0 transition-transform duration-500">
-    <img
-        src={PHONE_MOCKUP_URL}
-        alt="Mockup de Tarjeta Digital Floap en un móvil"
-        className="w-full h-full object-cover rounded-[2.2rem]"
+                {/* Mockup de teléfono con estilo elegante y animación sutil en móvil */}
+                <div 
+                    className="w-full max-w-xs h-[40rem] border-[12px] border-gray-900 bg-gray-900 rounded-[3rem] shadow-[0_30px_60px_-12px_rgba(0,0,0,0.5)] relative overflow-hidden transform rotate-3 hover:rotate-0 transition-transform duration-500 
+                    /* Animación extra para móvil (bounce) */
+                    md:animate-none animate-bounce-slow"
+                >
+                    <img
+                        src={PHONE_MOCKUP_URL}
+                        alt="Mockup de Tarjeta Digital Floap en un móvil"
+                        className="w-full h-full object-cover rounded-[2.2rem]"
                         onError={(e: React.SyntheticEvent<HTMLImageElement, Event>) => { 
                             e.currentTarget.onerror = null; 
                             e.currentTarget.src = '/assets/mockup-tarjeta.png'; 
                         }}
                     />
                     <div className="absolute top-0 left-1/2 -translate-x-1/2 w-16 h-2 bg-gray-700 rounded-full"></div>
-</div>
+                </div>
             </div>
         </div>
     </section>
 );
 
-const BenefitsSection: FC = () => (
-    <section id="beneficios" className="py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <SectionTitle title="BENEFICIOS CLAVE" subtitle="Una herramienta, múltiples funcionalidades" />
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 stagger-animation">
-                {BENEFIT_ITEMS.map((item, index) => (
-                    <BenefitCard key={index} {...item} />
-                ))}
+// --- SECCIÓN DE BENEFICIOS (IMPLEMENTACIÓN DE MODAL) ---
+const BenefitsSection: FC = () => {
+    const [selectedBenefit, setSelectedBenefit] = useState<BenefitItem | null>(null);
+
+    return (
+        <section id="beneficios" className="py-24 bg-white">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <SectionTitle title="BENEFICIOS CLAVE" subtitle="Una herramienta, múltiples funcionalidades" />
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+                    {BENEFIT_ITEMS.map((item, index) => (
+                        <BenefitCard 
+                            key={index} 
+                            {...item} 
+                            // Escalado de animación gradual (staggering)
+                            className={`delay-${index * 100}`}
+                            onClick={() => setSelectedBenefit(item)}
+                        />
+                    ))}
+                </div>
             </div>
-        </div>
-    </section>
-);
+            
+            {/* Modal de Detalle */}
+            {selectedBenefit && (
+                <BenefitDetailModal
+                    isOpen={!!selectedBenefit}
+                    onClose={() => setSelectedBenefit(null)}
+                    title={selectedBenefit.title}
+                    description={selectedBenefit.longDesc}
+                    icon={selectedBenefit.icon}
+                />
+            )}
+        </section>
+    );
+};
 
 const ModulesSection: FC = () => (
     <section id="modulos" className="py-24 bg-indigo-50">
@@ -494,7 +584,10 @@ const ModulesSection: FC = () => (
                     <div className="flex overflow-x-auto snap-x snap-mandatory [-ms-scrollbar-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-4 -mx-4 px-4 scroll-smooth">
                         <div className="flex items-stretch gap-6 w-full flex-shrink-0">
                             {MODULES.map((module, index) => (
-                                <ModuleCard key={index} {...module} />
+                                // Añadida animación de aparición escalonada
+                                <div key={index} className={`animate-fade-in-up delay-${index * 150}`}>
+                                    <ModuleCard {...module} />
+                                </div>
                             ))}
                         </div>
                     </div>
@@ -512,6 +605,24 @@ const ModulesSection: FC = () => (
 
                 {/* Empresas Carousel (usando las nuevas URLs) */}
                 <div className="relative overflow-hidden py-4">
+                    {/* El bloque <style jsx global> para scroll-logos se mantiene si no está en el CSS global */}
+                    {/* Pero es mejor definirlo en el CSS global si es posible para evitar el error de jsx */}
+                    
+                    {/* Este bloque de estilo se deja si es el único lugar donde se definen las animaciones de logos, 
+                        pero si estás usando un bundler que no entiende `style jsx`, deberías eliminarlo 
+                        y mover los keyframes al archivo CSS global. */}
+                    {/* Para máxima compatibilidad, lo dejamos como estaba en la versión previa que no daba error */}
+                    <style>{`
+                        @keyframes scroll-logos {
+                            0% { transform: translateX(0); }
+                            100% { transform: translateX(-50%); }
+                        }
+                        .animate-scroll-logos {
+                            animation: scroll-logos 30s linear infinite;
+                            width: max-content;
+                            display: flex;
+                        }
+                    `}</style>
                     <div className="flex space-x-8 animate-scroll-logos">
                         {/* Loop 1 */}
                         {COMPANY_LOGOS_URLS.map((url, index) => (
@@ -529,7 +640,7 @@ const ModulesSection: FC = () => (
 );
 
 const RequirementsSection: FC = () => (
-    <section className="py-24 bg-white"> {/* Cambiado a bg-white para variar */}
+    <section id="requisitos" className="py-24 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             
             <SectionTitle 
@@ -545,14 +656,17 @@ const RequirementsSection: FC = () => (
             {/* Grid de Tarjetas */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full p-4">
                 {REQUIREMENTS_ITEMS.map((item, index) => (
-                    <RequirementCard key={index} {...item} />
+                    // Animación de aparición escalonada
+                    <div key={index} className={`animate-fade-in-up delay-${index * 100}`}>
+                        <RequirementCard {...item} />
+                    </div>
                 ))}
             </div>
 
             {/* Botón CTA funcional al final */}
             <div className="flex px-4 py-3 justify-center mt-12 animate-fade-in-up delay-500">
                 <a
-                    href={CTA_LINK} // Enlace CTA Funcional
+                    href={CTA_LINK}
                     className="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-12 px-6 bg-indigo-700 text-white text-base font-bold leading-normal tracking-[0.015em] hover:bg-indigo-600 transition-colors shadow-2xl shadow-indigo-700/50 uppercase transform hover:scale-105"
                 >
                     <span className="truncate">¡Empezar Ahora!</span>
@@ -566,9 +680,12 @@ const TutorialsSection: FC = () => (
     <section id="tutoriales" className="py-24 bg-indigo-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <SectionTitle title="VIDEOS TUTORIALES" subtitle="Aprende a usar tu tarjeta digital en minutos" />
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 stagger-animation">
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
                 {TUTORIAL_VIDEOS.map((video, index) => (
-                    <TutorialCard key={index} {...video} />
+                     // Animación de aparición escalonada
+                    <div key={index} className={`animate-fade-in-up delay-${index * 150}`}>
+                        <TutorialCard {...video} />
+                    </div>
                 ))}
             </div>
             <div className="text-center mt-16">
@@ -576,7 +693,7 @@ const TutorialsSection: FC = () => (
                     href="https://www.youtube.com/@Floapserviciostecnologicos"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center px-8 py-4 text-lg font-bold rounded-full bg-indigo-700 text-white shadow-xl hover:bg-red-600 transition duration-300 transform hover:scale-105"
+                    className="inline-flex items-center px-8 py-4 text-lg font-bold rounded-full bg-red-600 text-white shadow-xl hover:bg-red-700 transition duration-300 transform hover:scale-105"
                 >
                     <Youtube className="w-6 h-6 mr-3" />
                     MIRA MÁS EN YOUTUBE
@@ -644,12 +761,18 @@ const Footer: FC = () => (
 );
 
 // ====================================================================
-//                          5. APLICACIÓN PRINCIPAL
+//                       5. APLICACIÓN PRINCIPAL
 // ====================================================================
 
 const App: FC = () => {
     return (
         <div className="min-h-screen bg-gray-50 font-sans antialiased">
+            {/* CORRECCIÓN: Se eliminó el bloque <style jsx global> que causaba errores de tipado (TS2322).
+                Asegúrate de que los keyframes de `fade-in-up`, `bounce-slow`, y las clases `delay-xxx`
+                estén correctamente definidos en tu archivo CSS global (el que nos proporcionaste anteriormente) 
+                para que las animaciones funcionen.
+            */}
+
             <Header />
 
             <main className="pt-0">

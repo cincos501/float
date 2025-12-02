@@ -19,3 +19,53 @@
 .scroll-smooth-x {
   scroll-behavior: smooth;
 }
+
+/* ------------------------------------------------ */
+/* --- ANIMACIONES DE ENTRADA Y MÓVIL (FLOAP.TSX) --- */
+/* ------------------------------------------------ */
+
+/* Keyframes para la aparición suave hacia arriba (usado en todas las secciones) */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Clase de utilidad para aplicar la animación */
+.animate-fade-in-up {
+  opacity: 0; /* Inicialmente oculto */
+  animation: fade-in-up 0.6s ease-out forwards;
+}
+
+/* Keyframes para el rebote sutil en la Hero Section (solo en móvil) */
+@keyframes bounce-slow {
+    0%, 100% {
+        transform: translateY(-2%) rotate(3deg);
+    }
+    50% {
+        transform: translateY(0) rotate(3deg);
+    }
+}
+
+/* La clase .animate-bounce-slow ya fue aplicada en el TSX para activarse en móvil */
+/* Nota: Se recomienda añadir un media query si solo quieres el efecto en pantallas pequeñas, como se muestra a continuación: */
+/* @media (max-width: 768px) { 
+    .animate-bounce-slow {
+        animation: bounce-slow 4s infinite ease-in-out;
+    }
+} */
+/* Si no estás usando Tailwind para manejar los breakpoints de manera programática en el CSS, la clase se aplicará globalmente. */
+/* En el código TSX ya se controló esto con md:animate-none */
+
+/* Clases de Retraso (Staggering) */
+/* Estas clases deben coincidir con los delays utilizados en el TSX (delay-100, delay-150, etc.) */
+.delay-100 { animation-delay: 0.1s; }
+.delay-150 { animation-delay: 0.15s; }
+.delay-200 { animation-delay: 0.2s; }
+.delay-300 { animation-delay: 0.3s; }
+.delay-500 { animation-delay: 0.5s; }
